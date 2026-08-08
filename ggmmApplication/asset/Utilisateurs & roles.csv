@@ -1,0 +1,6 @@
+id;full_name;email;role;is_active
+1;Alhassane Toure;hassane7toure@gmail.com;Admin;VRAI
+2;Alhoussein Diane;diane.alhoussein@gmail.com;Commercial;VRAI
+3;Ousmane Bérété;o.sow@ggmm.gn;Gestionnaire Stock;VRAI
+4;Siaka Kourouma;a.diallo@ggmm.gn;Support Client;VRAI
+5;Thierno Barry;t.barry@ggmm.gn;Comptable;VRAI

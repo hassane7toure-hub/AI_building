@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Guide de formation — GGMM Digital Platform</title>
+  <style>
+    @page { size: A4; margin: 16mm 14mm; }
+    body { font-family: "Segoe UI", system-ui, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1a1d26; margin: 0; }
+    h1 { font-size: 20pt; color: #0f1729; margin: 0 0 10pt; page-break-after: avoid; }
+    h2 { font-size: 13pt; color: #0f1729; margin: 16pt 0 8pt; border-bottom: 1px solid #ddd; page-break-after: avoid; }
+    h3 { font-size: 11pt; margin: 12pt 0 6pt; page-break-after: avoid; }
+    p, li { margin-bottom: 6pt; }
+    ol.steps { counter-reset: step; list-style: none; padding-left: 0; }
+    ol.steps > li { counter-increment: step; margin-bottom: 10pt; padding-left: 28pt; position: relative; }
+    ol.steps > li::before {
+      content: counter(step);
+      position: absolute; left: 0; top: 0;
+      width: 20pt; height: 20pt; line-height: 20pt; text-align: center;
+      background: #0f1729; color: #fff; font-size: 9pt; font-weight: 700; border-radius: 50%;
+    }
+    .note { background: #f5f3f0; border-left: 3px solid #b8956a; padding: 8pt 10pt; margin: 10pt 0; font-size: 9.5pt; }
+    .warn { background: #fff8e6; border-left: 3px solid #d97706; padding: 8pt 10pt; margin: 10pt 0; font-size: 9.5pt; }
+    code { background: #f0eeea; padding: 1pt 4pt; font-size: 9pt; }
+    table { width: 100%; border-collapse: collapse; margin: 10pt 0; font-size: 9.5pt; }
+    th, td { border: 1px solid #ccc; padding: 6pt; text-align: left; }
+    th { background: #f0eeea; }
+    .cover { page-break-after: always; padding-top: 80mm; }
+    .cover h1 { font-size: 26pt; }
+    .page-break { page-break-before: always; }
+  </style>
+</head>
+<body>
+
+<section class="cover">
+  <h1>Guide de formation</h1>
+  <p style="font-size: 14pt; color: #555;">GGMM Digital Platform — procédures pas à pas</p>
+  <p style="margin-top: 40pt; color: #666;">Public : équipes marketing, commerciales, direction<br />Version 1.0 — Mars 2026</p>
+</section>
+
+<h1>0. Avant de commencer</h1>
+<h3>Se connecter au back-office</h3>
+<ol class="steps">
+  <li>Ouvrir l’URL de l’application suivie de <code>/admin/login</code> (ex. <code>http://votre-serveur:3000/admin/login</code>).</li>
+  <li>Saisir votre <strong>email</strong> et <strong>mot de passe</strong> fournis par l’administrateur.</li>
+  <li>Cliquer sur <strong>Se connecter</strong>. Vous arrivez sur le tableau de bord <code>/admin</code>.</li>
+</ol>
+<div class="note"><strong>Qui peut faire quoi ?</strong> Tous les rôles « staff » accèdent au back-office. Seul le <strong>super_admin</strong> gère les utilisateurs (<code>/admin/users</code>).</div>
+
+<h1>1. Gérer les produits (catalogue)</h1>
+<p>Menu : <strong>Produits</strong> → <code>/admin/products</code></p>
+
+<h3>1.1 Ajouter une catégorie</h3>
+<ol class="steps">
+  <li>En haut de la page, repérer le bloc <strong>Catégorie (slug)</strong> et <strong>Nom</strong>.</li>
+  <li>Slug : identifiant court sans espace (ex. <code>parfums</code>).</li>
+  <li>Nom : libellé affiché (ex. <code>Parfums</code>).</li>
+  <li>Cliquer <strong>Ajouter catégorie</strong>.</li>
+</ol>
+
+<h3>1.2 Créer un produit</h3>
+<ol class="steps">
+  <li>Bloc <strong>Nouveau produit</strong> : renseigner <strong>SKU</strong> (code unique, ex. <code>COS-002</code>) et <strong>Nom</strong>.</li>
+  <li>Description (optionnel), choisir une <strong>Catégorie</strong> dans la liste.</li>
+  <li><strong>Coût unitaire</strong> : pour le reporting marge (interne).</li>
+  <li><strong>URL image</strong> : lien vers une image (Supabase Storage ou URL publique).</li>
+  <li>Cocher <strong>Public</strong> pour afficher sur le site ; <strong>Actif</strong> pour garder le produit utilisable.</li>
+  <li>Cliquer <strong>Créer le produit</strong>.</li>
+</ol>
+<div class="note">Sur le site public : <code>/catalogue</code> et fiche <code>/catalogue/[SKU]</code>. Les prix restent « sur demande » tant que la tarification B2B n’est pas activée.</div>
+
+<h3>1.3 Modifier un produit</h3>
+<ol class="steps">
+  <li>Dans le tableau en bas de page, trouver la ligne du produit.</li>
+  <li>Modifier les champs dans la colonne (SKU, nom, description, catégorie, coût, image, cases Public/Actif).</li>
+  <li>Cliquer <strong>Sauver</strong> sur la même ligne.</li>
+</ol>
+
+<h3>1.4 Supprimer un produit</h3>
+<ol class="steps">
+  <li>Sur la ligne du produit, cliquer <strong>Supprimer</strong>.</li>
+  <li>Confirmer si le navigateur le demande. Le produit disparaît du catalogue public.</li>
+</ol>
+<div class="warn">La suppression est définitive en base. Préférez décocher <strong>Actif</strong> ou <strong>Public</strong> pour masquer sans supprimer.</div>
+
+<div class="page-break"></div>
+<h1>2. Mettre à jour le site web (pages CMS)</h1>
+<p>Menu : <strong>Pages &amp; contenu</strong> → <code>/admin/pages</code></p>
+
+<h3>2.1 Créer une nouvelle page</h3>
+<ol class="steps">
+  <li>Bloc <strong>Nouvelle page</strong> : <strong>Slug</strong> = segment URL (ex. <code>about</code> → page À propos si routée).</li>
+  <li><strong>Titre</strong>, <strong>Sous-titre</strong>, contenu <strong>markdown</strong> dans le grand champ.</li>
+  <li>Cocher <strong>Publiée</strong> pour rendre visible (selon routes du site).</li>
+  <li>Cliquer <strong>Enregistrer</strong>.</li>
+</ol>
+
+<h3>2.2 Modifier une page existante</h3>
+<ol class="steps">
+  <li>Faire défiler la liste des pages enregistrées.</li>
+  <li>Modifier slug, titre, sous-titre, contenu ou case Publiée.</li>
+  <li>Cliquer <strong>Mettre à jour</strong>.</li>
+  <li>Utiliser le lien « Voir sur le site » pour contrôler le rendu (ex. <code>/about</code>).</li>
+</ol>
+
+<h3>2.3 Supprimer une page</h3>
+<ol class="steps">
+  <li>En bas du bloc de la page, cliquer <strong>Supprimer</strong>.</li>
+</ol>
+
+<h3>2.4 Autres contenus du site (sans CMS page)</h3>
+<table>
+  <tr><th>Contenu</th><th>Menu admin</th><th>Page publique</th></tr>
+  <tr><td>Réalisations</td><td>Références</td><td><code>/references</code></td></tr>
+  <tr><td>Partenaires</td><td>Partenaires</td><td><code>/partenaires</code></td></tr>
+  <tr><td>Appels d’offres</td><td>Appels d’offres</td><td><code>/appels-offres</code></td></tr>
+  <tr><td>Pôles (texte fixe)</td><td>—</td><td><code>/poles</code> (édition code si besoin)</td></tr>
+</table>
+<p>Pour <strong>références</strong>, <strong>partenaires</strong> et <strong>AO</strong> : même logique — formulaire « Ajouter » en haut, puis modifier / supprimer sur chaque carte.</p>
+
+<h1>3. Traiter les demandes (Leads / RFQ)</h1>
+<p>Menu : <strong>Leads / RFQ</strong> → <code>/admin/leads</code></p>
+<ol class="steps">
+  <li>Consulter le tableau (date, type contact/RFQ/partenariat, coordonnées, message).</li>
+  <li>Dans la colonne Statut, choisir : <code>new</code>, <code>in_progress</code>, <code>qualified</code>, <code>closed</code>, <code>spam</code>.</li>
+  <li>Cliquer <strong>OK</strong> pour enregistrer.</li>
+</ol>
+
+<h1>4. Appels d’offres</h1>
+<p>Menu : <strong>Appels d’offres</strong> → <code>/admin/tenders</code></p>
+<ol class="steps">
+  <li><strong>Créer</strong> : référence, titre, résumé, échéance, URL PDF, statut (open/closed/awarded), pôle, case Publié → <strong>Créer</strong>.</li>
+  <li><strong>Modifier</strong> : changer les champs sur la fiche existante → <strong>Mettre à jour</strong>.</li>
+  <li><strong>Supprimer</strong> : bouton Supprimer sous la fiche.</li>
+</ol>
+
+<div class="page-break"></div>
+<h1>5. Utilisateurs et rôles (super admin uniquement)</h1>
+<p>Menu : <strong>Utilisateurs &amp; rôles</strong> → <code>/admin/users</code></p>
+
+<h3>5.1 Créer un utilisateur</h3>
+<ol class="steps">
+  <li>Bloc <strong>Créer un utilisateur</strong> : nom, email, mot de passe temporaire (8 caractères min.).</li>
+  <li>Choisir le <strong>Rôle</strong> (commercial, B2B, comptabilité, etc.).</li>
+  <li>Cliquer <strong>Créer</strong>. Communiquer identifiants à l’utilisateur de façon sécurisée.</li>
+</ol>
+
+<h3>5.2 Ajouter un rôle à un utilisateur existant</h3>
+<ol class="steps">
+  <li>Copier l’<strong>UUID</strong> de l’utilisateur dans le tableau (colonne sous le nom).</li>
+  <li>Bloc <strong>Assigner un rôle</strong> : coller l’UUID, choisir le rôle, <strong>Assigner</strong>.</li>
+</ol>
+<div class="note">Un même utilisateur peut cumuler plusieurs rôles.</div>
+
+<h3>5.3 Retirer un rôle</h3>
+<ol class="steps">
+  <li>Dans le tableau, colonne <strong>Retirer un rôle</strong>, cliquer le bouton <strong>− nom_du_rôle</strong> correspondant.</li>
+  <li>L’utilisateur perd immédiatement les droits liés à ce rôle (ex. accès admin si plus aucun rôle staff).</li>
+</ol>
+
+<h3>5.4 Rôles disponibles</h3>
+<table>
+  <tr><th>Rôle</th><th>Usage</th></tr>
+  <tr><td><code>super_admin</code></td><td>Tout + gestion utilisateurs</td></tr>
+  <tr><td><code>general_management</code></td><td>Direction, reporting</td></tr>
+  <tr><td><code>sales_director</code></td><td>Pilotage commercial</td></tr>
+  <tr><td><code>sales_rep</code></td><td>Leads, catalogue</td></tr>
+  <tr><td><code>accounting</code></td><td>Trésorerie, finance</td></tr>
+  <tr><td><code>stock_manager</code></td><td>Produits / stock</td></tr>
+  <tr><td><code>logistics_manager</code></td><td>Logistique</td></tr>
+  <tr><td><code>b2b_client</code></td><td>Portail <code>/portal</code> uniquement</td></tr>
+</table>
+
+<h1>6. Trésorerie et reporting</h1>
+<h3>6.1 Trésorerie</h3>
+<p>Menu <code>/admin/treasury</code> : ajouter un compte banque ou caisse, saisir le solde, <strong>Ajouter</strong> ou <strong>Sauver</strong> / <strong>Supprimer</strong>.</p>
+<h3>6.2 Reporting DG</h3>
+<p>Menu <code>/admin/reporting</code> : indicateurs synthétiques (leads, produits, CA factures, trésorerie).</p>
+
+<h1>7. Portail client B2B</h1>
+<ol class="steps">
+  <li>Créer l’utilisateur avec rôle <code>b2b_client</code> (section 5).</li>
+  <li>Le client se connecte sur <code>/portal/login</code>.</li>
+  <li>Pour afficher ses documents : lier <code>party_id</code> au profil (fiche client) — contactez le super admin / IT.</li>
+</ol>
+
+<h1>8. Déconnexion &amp; bonnes pratiques</h1>
+<ul>
+  <li>Cliquer <strong>Déconnexion</strong> en haut à droite du back-office.</li>
+  <li>Ne pas partager les mots de passe ; changer le mot de passe temporaire à la première connexion (Supabase ou demande admin).</li>
+  <li>Vérifier le site public via <strong>Site public</strong> dans l’en-tête admin.</li>
+</ul>
+
+<p style="margin-top: 24pt; font-size: 9pt; color: #888; text-align: center;">GGMM Digital Platform — Guide de formation v1.0</p>
+</body>
+</html>
