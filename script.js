@@ -12,6 +12,12 @@
   var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var scrollBehavior = prefersReducedMotion ? "auto" : "smooth";
 
+  function showAllReveals() {
+    revealEls.forEach(function (el) {
+      el.classList.add("is-visible");
+    });
+  }
+
   var sectionIds = ["hero", "about", "skills", "projects", "contact"];
   var sections = sectionIds
     .map(function (id) {
@@ -22,6 +28,7 @@
   function setNavOpen(open) {
     if (!header || !navToggle) return;
     header.classList.toggle("is-nav-open", open);
+    document.body.classList.toggle("is-nav-open", open);
     navToggle.setAttribute("aria-expanded", open ? "true" : "false");
     navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   }
@@ -39,6 +46,16 @@
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") closeNav();
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!header || !header.classList.contains("is-nav-open")) return;
+    if (header.contains(e.target)) return;
+    closeNav();
+  });
+
+  window.addEventListener("resize", function () {
+    if (window.matchMedia("(min-width: 768px)").matches) closeNav();
   });
 
   function updateHeaderOnScroll() {
@@ -62,7 +79,7 @@
     if (!link) return;
     var href = link.getAttribute("href");
     if (!href || href === "#") return;
-    var target = document.querySelector(href);
+    var target = document.getElementById(href.slice(1));
     if (!target) return;
     e.preventDefault();
     history.pushState(null, "", href);
@@ -73,12 +90,14 @@
   function setActiveNav(id) {
     navLinks.forEach(function (link) {
       var href = link.getAttribute("href");
-      var match = href === "#" + id || (id === "hero" && href === "#hero");
-      link.classList.toggle("is-active", match);
+      link.classList.toggle("is-active", href === "#" + id);
     });
   }
 
   if (sections.length && "IntersectionObserver" in window) {
+    var headerHeight =
+      getComputedStyle(document.documentElement).getPropertyValue("--header-height").trim() ||
+      "4.25rem";
     var navObserver = new IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
@@ -88,10 +107,7 @@
         });
       },
       {
-        rootMargin:
-          "-" +
-          getComputedStyle(document.documentElement).getPropertyValue("--header-height").trim() +
-          " 0px -55% 0px",
+        rootMargin: "-" + headerHeight + " 0px -55% 0px",
         threshold: 0,
       }
     );
@@ -100,7 +116,14 @@
     });
   }
 
+  /* Make hero visible before enabling hide-on-reveal, so the page never stays blank. */
+  document.querySelectorAll("#hero .reveal").forEach(function (el) {
+    el.classList.add("is-visible");
+  });
+
   if (revealEls.length && "IntersectionObserver" in window && !prefersReducedMotion) {
+    document.documentElement.classList.add("reveal-enabled");
+
     var revealObserver = new IntersectionObserver(
       function (entries, observer) {
         entries.forEach(function (entry) {
@@ -115,26 +138,19 @@
     revealEls.forEach(function (el) {
       revealObserver.observe(el);
     });
-  } else {
-    revealEls.forEach(function (el) {
-      el.classList.add("is-visible");
-    });
-  }
 
-  var heroReveal = document.querySelector("#hero .reveal");
-  if (heroReveal && !prefersReducedMotion) {
-    requestAnimationFrame(function () {
-      document.querySelectorAll("#hero .reveal").forEach(function (el) {
-        el.classList.add("is-visible");
-      });
-    });
+    window.setTimeout(showAllReveals, 1500);
+  } else {
+    showAllReveals();
   }
 
   var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   function showFieldError(fieldId, message) {
+    var input = document.getElementById(fieldId);
     var el = document.getElementById(fieldId + "-error");
     if (el) el.textContent = message;
+    if (input) input.setAttribute("aria-invalid", message ? "true" : "false");
   }
 
   function clearFormErrors() {
@@ -153,32 +169,39 @@
       var messageInput = document.getElementById("message");
       var successEl = document.getElementById("form-success");
       var valid = true;
+      var firstInvalid = null;
 
       if (!nameInput.value.trim()) {
         showFieldError("name", "Please enter your name.");
         valid = false;
+        firstInvalid = firstInvalid || nameInput;
       }
 
       if (!emailInput.value.trim()) {
         showFieldError("email", "Please enter your email.");
         valid = false;
+        firstInvalid = firstInvalid || emailInput;
       } else if (!emailPattern.test(emailInput.value.trim())) {
         showFieldError("email", "Please enter a valid email address.");
         valid = false;
+        firstInvalid = firstInvalid || emailInput;
       }
 
       if (!messageInput.value.trim()) {
         showFieldError("message", "Please enter a message.");
         valid = false;
+        firstInvalid = firstInvalid || messageInput;
       }
 
       if (!valid) {
         if (successEl) successEl.hidden = true;
+        if (firstInvalid) firstInvalid.focus();
         return;
       }
 
       if (successEl) successEl.hidden = false;
       contactForm.reset();
+      clearFormErrors();
     });
   }
 
